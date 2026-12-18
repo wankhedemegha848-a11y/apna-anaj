@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apna Anaj - understand crop price trends and forecast future mandi prices.">
+  <title>Apna Anaj | Farmer Price Forecast</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🌾</span>
+      <div>
+        <strong>Apna Anaj</strong>
+        <small data-i18n="tagline">Farmer price forecast</small>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" class="active" type="button">English</button>
+      <button id="lang-hi" type="button">हिंदी</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-i18n="hero_title">Know the price trend. Sell at the right time.</h1>
+      <p data-i18n="hero_sub">Pick your crop to see how prices have moved and where they are likely to go next.</p>
+    </section>
+
+    <section id="crops" class="crop-row" aria-label="Crops"></section>
+
+    <div id="error" class="error" hidden></div>
+
+    <section class="grid">
+      <article class="card chart-card">
+        <div class="card-head">
+          <h2 id="chart-title"></h2>
+          <div class="horizon">
+            <label for="horizon" data-i18n="forecast_for">Forecast</label>
+            <select id="horizon">
+              <option value="30">30</option>
+              <option value="60">60</option>
+              <option value="90">90</option>
+            </select>
+            <span data-i18n="days">days</span>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="priceChart"></canvas></div>
+        <p class="hint" data-i18n="chart_hint">Solid line: past prices. Dashed line: forecast. Shaded area: likely range (80%).</p>
+      </article>
+
+      <aside class="card advice" id="advice" aria-live="polite"></aside>
+    </section>
+
+    <section id="stats" class="stats"></section>
+
+    <section class="card">
+      <h2 data-i18n="season_title">Best months to sell</h2>
+      <p class="hint" data-i18n="season_hint">Average price in each month compared with the yearly average (100 = average).</p>
+      <div class="chart-box small"><canvas id="seasonChart"></canvas></div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="disclaimer">Demo data: prices shown are illustrative samples, not real market rates. Forecasts are estimates, not guarantees. Consider storage and interest costs before holding your crop.</p>
+    <p class="tech">Three-tier app: Nginx + JS &rarr; FastAPI (Python) &rarr; PostgreSQL &middot; Docker &middot; CI/CD</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

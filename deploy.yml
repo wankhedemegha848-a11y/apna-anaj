@@ -1,0 +1,33 @@
+name: Deploy to AWS EC2
+
+# Runs after CI succeeds on main. Needs these repository secrets:
+#   EC2_HOST     - public IP / DNS of the server (from `terraform output`)
+#   EC2_SSH_KEY  - the PRIVATE key that matches the EC2 key pair
+on:
+  workflow_run:
+    workflows: ["CI"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Pull latest code and restart containers
+        run: |
+          ssh -i ~/.ssh/id_rsa ec2-user@${{ secrets.EC2_HOST }} \
+            "cd /opt/apna-anaj && git pull --ff-only && docker compose up -d --build && docker image prune -f"
+
+      - name: Smoke test
+        run: |
+          sleep 20
+          curl --fail --silent --show-error "http://${{ secrets.EC2_HOST }}/api/health"
